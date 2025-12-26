@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cafe Menu Board</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  font-family: 'Mostra Nuova', 'Helvetica Neue', Arial, sans-serif;
+  background: #3b2a1a;
+  overflow: hidden;
+}
+
+/* Rotate for vertical TV */
+.screen {
+  position: absolute;
+  width: 100vh;
+  height: 100vw;
+  transform: rotate(90deg);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  background-image: url('coffee-beans.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Menu panel */
+.menu {
+  background: rgba(255,255,255,0.96);
+  width: 70%;
+  height: 85%;
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  text-align: center;
+  font-size: 72px;   /* largest */
+  margin: 0 0 32px 0;
+  letter-spacing: 3px;
+}
+
+.section {
+  margin-bottom: 28px;
+}
+
+.section h2 {
+  font-size: 40px;
+  border-bottom: 3px solid black;
+  margin-bottom: 16px;
+}
+
+/* Item rows: name wraps, price stays aligned */
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.item-name {
+  line-height: 1.2;
+}
+
+.item-price {
+  white-space: nowrap;
+}
+
+/* Page rotation */
+.page {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.page.active {
+  display: flex;
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen" id="screen"></div>
+
+<script>
+const PAGES = [
+
+  /* PAGE 1 — DRINKS */
+  {
+    sections: [
+      {
+        title: "DRINKS",
+        items: [
+          ["Drip Coffee — 8 oz", "$2.45"],
+          ["Drip Coffee — 12 oz", "$2.85"],
+          ["Drip Coffee — 16 oz", "$3.25"],
+          ["Espresso (double shot)", "$2.85"],
+          ["Macchiato", "$3.45"],
+          ["Americano (any size)", "$4.25"],
+          ["Latte — Regular / Matcha / Chai (Hot or Iced)", "$5.75"],
+          ["Mocha with regular milk", "$6.00"],
+          ["Cappuccino", "$5.75"],
+          ["Hot Chocolate", "$5.75"],
+          ["Oat or Lactose-Free Milk (add)", "$0.25"]
+        ]
+      }
+    ]
+  },
+
+  /* PAGE 2 — FOOD & RETAIL */
+  {
+    sections: [
+      {
+        title: "PASTRIES & DESSERTS",
+        items: [
+          ["Plain Croissant", "$4.75"],
+          ["Chocolate Croissant", "$5.45"],
+          ["Sweet or Savory Croissant", "$5.95"],
+          ["Cannoli", "$6.75"],
+          ["Chocolate Lava Cake", "$7.95"],
+          ["Strawberry Cake", "$9.95"],
+          ["Chocolate Hazelnut Cake", "$9.95"],
+          ["Macaron Assorted Gift Box (10) — Gluten Free", "$29.95"]
+        ]
+      },
+      {
+        title: "MEALS",
+        items: [
+          ["Quiche with Side Salad", "$12.95"]
+        ]
+      },
+      {
+        title: "RETAIL",
+        items: [
+          ["Chocolate Covered Espresso Beans", "$4.95"],
+          ["Caffè D’Arte Whole Beans — 454g (1 lb)", "$25.00"]
+        ]
+      }
+    ]
+  }
+];
+
+const screen = document.getElementById("screen");
+let index = 0;
+
+function buildPage(page) {
+  const el = document.createElement("div");
+  el.className = "page";
+  el.innerHTML = `
+    <div class="menu">
+      <h1>MENU</h1>
+      ${page.sections.map(s => `
+        <div class="section">
+          <h2>${s.title}</h2>
+          ${s.items.map(i => `
+            <div class="item">
+              <div class="item-name">${i[0]}</div>
+              <div class="item-price">${i[1]}</div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("")}
+    </div>
+  `;
+  return el;
+}
+
+const pages = PAGES.map(buildPage);
+pages.forEach(p => screen.appendChild(p));
+pages[0].classList.add("active");
+
+setInterval(() => {
+  pages[index].classList.remove("active");
+  index = (index + 1) % pages.length;
+  pages[index].classList.add("active");
+}, 8000); // change page every 8 seconds
+</script>
+
+</body>
+</html>
